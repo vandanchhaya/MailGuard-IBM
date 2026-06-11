@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Phishing SOC Analyzer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+
+  <body>
+    <div class="main">
+      <h1>🛡 MailGuard</h1>
+      <p class="sub">Real-time Email Threat Intelligence Dashboard</p>
+
+      <form method="POST">
+        <textarea name="email" placeholder="Paste email content for analysis..."></textarea>
+        <button>Analyze</button>
+      </form>
+
+      {% if result %}
+        <div class="grid">
+          <!-- LEFT PANEL -->
+          <div class="card">
+            <h2>Risk Summary</h2>
+
+            <p class="risk {{ result.risk }}">{{ result.risk }} RISK</p>
+
+            <p>Score: {{ result.score }} / 100</p>
+
+            <div class="bar">
+              <div class="fill" style="width: {{ result.score }}%"></div>
+            </div>
+
+            <h3>Suspicious Keywords</h3>
+            <ul>
+              {% for w in result.words %}
+                <li>⚠ {{ w }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- RIGHT PANEL -->
+          <div class="card">
+            <h2>Threat Visualization</h2>
+
+            <canvas id="riskChart"></canvas>
+
+            <script>
+                const ctx = document.getElementById('riskChart');
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Safe', 'Medium', 'High Risk Score'],
+                        datasets: [{
+                            label: 'Threat Level',
+                            data: [20, 50, {{ result.score }}],
+                            backgroundColor: ['#00ff99', '#ffaa00', '#ff0033']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            </script>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
